@@ -1,0 +1,216 @@
+﻿@model HotelMisael.Entities.Cliente
+
+@{
+    ViewData["Title"] = "Detalles del Cliente";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3">
+            <i class="fas fa-user text-primary"></i> Detalles del Cliente
+        </h1>
+        <div>
+            <a href="@Url.Action("Index")" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i> Volver
+            </a>
+            <a href="@Url.Action("Edit", new { id = Model.ClienteId })" class="btn btn-primary">
+                <i class="fas fa-edit"></i> Editar
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Información Personal</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <dl class="row">
+                                <dt class="col-sm-4">Nombre:</dt>
+                                <dd class="col-sm-8">
+                                    <strong class="h5">@Model.NombreCompleto</strong>
+                                </dd>
+
+                                <dt class="col-sm-4">Documento:</dt>
+                                <dd class="col-sm-8">
+                                    <span class="badge bg-info">@Model.DocumentoIdentidad</span>
+                                </dd>
+
+                                <dt class="col-sm-4">Teléfono:</dt>
+                                <dd class="col-sm-8">
+                                    @if (!string.IsNullOrEmpty(Model.Telefono))
+                                    {
+                                        <a href="tel:@Model.Telefono" class="text-decoration-none">
+                                            <i class="fas fa-phone"></i> @Model.Telefono
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">No especificado</span>
+                                    }
+                                </dd>
+                            </dl>
+                        </div>
+                        <div class="col-md-6">
+                            <dl class="row">
+                                <dt class="col-sm-4">Correo:</dt>
+                                <dd class="col-sm-8">
+                                    @if (!string.IsNullOrEmpty(Model.Correo))
+                                    {
+                                        <a href="mailto:@Model.Correo" class="text-decoration-none">
+                                            <i class="fas fa-envelope"></i> @Model.Correo
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">No especificado</span>
+                                    }
+                                </dd>
+
+                                <dt class="col-sm-4">Fecha Registro:</dt>
+                                <dd class="col-sm-8">@Model.FechaRegistro.ToString("dd/MM/yyyy HH:mm")</dd>
+
+                                <dt class="col-sm-4">Total Reservas:</dt>
+                                <dd class="col-sm-8">
+                                    <span class="badge bg-primary">@(Model.Reservas?.Count ?? 0)</span>
+                                </dd>
+                            </dl>
+                        </div>
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(Model.Direccion))
+                    {
+                        <div class="row mt-3">
+                            <div class="col-12">
+                                <dt>Dirección:</dt>
+                                <dd class="border rounded p-3 bg-light">
+                                    <i class="fas fa-map-marker-alt text-danger"></i> @Model.Direccion
+                                </dd>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Historial de Reservas -->
+            @if (Model.Reservas != null && Model.Reservas.Any())
+            {
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-history"></i> Historial de Reservas
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Habitación</th>
+                                        <th>Fecha Inicio</th>
+                                        <th>Fecha Fin</th>
+                                        <th>Estado</th>
+                                        <th>Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var reserva in Model.Reservas.OrderByDescending(r => r.FechaCreacion))
+                                    {
+                                        <tr>
+                                            <td>@reserva.Habitacion?.NumeroHabitacion</td>
+                                            <td>@reserva.FechaInicio.ToString("dd/MM/yyyy")</td>
+                                            <td>@reserva.FechaFin.ToString("dd/MM/yyyy")</td>
+                                            <td>
+                                                @{
+                                                    var estadoBadgeClass = reserva.EstadoReserva switch
+                                                    {
+                                                        "Confirmada" => "bg-success",
+                                                        "Pendiente" => "bg-warning",
+                                                        "Cancelada" => "bg-danger",
+                                                        "Finalizada" => "bg-info",
+                                                        _ => "bg-secondary"
+                                                    };
+                                                }
+                                                <span class="badge @estadoBadgeClass">@reserva.EstadoReserva</span>
+                                            </td>
+                                            <td>
+                                                @if (reserva.Habitacion != null)
+                                                {
+                                                    var dias = (reserva.FechaFin - reserva.FechaInicio).Days;
+                                                    var total = reserva.Habitacion.PrecioPorNoche * dias;
+                                                    <span class="text-success">$@total.ToString("N2")</span>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Acciones</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="@Url.Action("Create", "Reservas", new { clienteId = Model.ClienteId })"
+                           class="btn btn-success">
+                            <i class="fas fa-calendar-plus"></i> Nueva Reserva
+                        </a>
+                        <button class="btn btn-outline-danger" onclick="confirmarEliminacion()">
+                            <i class="fas fa-trash"></i> Eliminar Cliente
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Información de Contacto -->
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Contacto Rápido</h5>
+                </div>
+                <div class="card-body">
+                    @if (!string.IsNullOrEmpty(Model.Telefono))
+                    {
+                        <a href="tel:@Model.Telefono" class="btn btn-outline-primary w-100 mb-2">
+                            <i class="fas fa-phone"></i> Llamar
+                        </a>
+                    }
+                    @if (!string.IsNullOrEmpty(Model.Correo))
+                    {
+                        <a href="mailto:@Model.Correo" class="btn btn-outline-info w-100">
+                            <i class="fas fa-envelope"></i> Enviar Email
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function confirmarEliminacion() {
+            if (confirm('¿Está seguro de que desea eliminar este cliente?')) {
+                $.ajax({
+                    url: '/Clientes/Delete/@Model.ClienteId',
+                    type: 'DELETE',
+                    success: function() {
+                        window.location.href = '/Clientes';
+                    },
+                    error: function(xhr) {
+                        alert('Error: ' + xhr.responseText);
+                    }
+                });
+            }
+        }
+    </script>
+}

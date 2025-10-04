@@ -1,0 +1,191 @@
+﻿@model HotelMisael.Entities.Reserva
+
+@{
+    ViewData["Title"] = "Detalles de Reserva";
+}
+
+<div class="container-fluid">
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <h1 class="h3 mb-0 text-gray-800">
+            <i class="fas fa-info-circle text-info mr-2"></i>@ViewData["Title"]
+        </h1>
+        <div>
+            <a asp-action="Edit" asp-route-id="@Model.ReservaId" class="btn btn-warning">
+                <i class="fas fa-edit mr-2"></i>Editar
+            </a>
+            <a asp-action="Index" class="btn btn-secondary">
+                <i class="fas fa-arrow-left mr-2"></i>Volver al Listado
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                    <h6 class="m-0 font-weight-bold text-primary">Información de la Reserva</h6>
+                    <span class="badge badge-@ObtenerClaseEstado(Model.EstadoReserva) badge-lg">
+                        @Model.EstadoReserva
+                    </span>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <dl class="row">
+                                <dt class="col-sm-4">ID Reserva:</dt>
+                                <dd class="col-sm-8">@Model.ReservaId</dd>
+
+                                <dt class="col-sm-4">Cliente:</dt>
+                                <dd class="col-sm-8">@(Model.Cliente?.NombreCompleto ?? "N/A")</dd>
+
+                                <dt class="col-sm-4">Habitación:</dt>
+                                <dd class="col-sm-8">@(Model.Habitacion?.NumeroHabitacion ?? "N/A")</dd>
+
+                                <dt class="col-sm-4">Tipo Habitación:</dt>
+                                <dd class="col-sm-8">@(Model.Habitacion?.TipoHabitacion ?? "N/A")</dd>
+                            </dl>
+                        </div>
+                        <div class="col-md-6">
+                            <dl class="row">
+                                <dt class="col-sm-4">Fecha Inicio:</dt>
+                                <dd class="col-sm-8">@Model.FechaInicio.ToString("dd/MM/yyyy")</dd>
+
+                                <dt class="col-sm-4">Fecha Fin:</dt>
+                                <dd class="col-sm-8">@Model.FechaFin.ToString("dd/MM/yyyy")</dd>
+
+                                <dt class="col-sm-4">Días:</dt>
+                                <dd class="col-sm-8">@((Model.FechaFin - Model.FechaInicio).Days)</dd>
+
+                                <dt class="col-sm-4">Creado por:</dt>
+                                <dd class="col-sm-8">@Model.UsuarioCreacion</dd>
+                            </dl>
+                        </div>
+                    </div>
+
+                    @if (Model.Habitacion != null)
+                    {
+                        <hr>
+                        <h6 class="font-weight-bold text-primary mb-3">Detalles de la Habitación</h6>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <dl class="row">
+                                    <dt class="col-sm-4">Capacidad:</dt>
+                                    <dd class="col-sm-8">@Model.Habitacion.Capacidad personas</dd>
+
+                                    <dt class="col-sm-4">Precio/Noche:</dt>
+                                    <dd class="col-sm-8">$@Model.Habitacion.PrecioPorNoche</dd>
+                                </dl>
+                            </div>
+                            <div class="col-md-6">
+                                <dl class="row">
+                                    <dt class="col-sm-4">Total Estimado:</dt>
+                                    <dd class="col-sm-8">
+                                        <strong>$@(Model.Habitacion.PrecioPorNoche * (Model.FechaFin - Model.FechaInicio).Days)</strong>
+                                    </dd>
+                                </dl>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <!-- Acciones Rápidas -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Acciones Rápidas</h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        @if (Model.EstadoReserva != "Check-In")
+                        {
+                            <button class="btn btn-success btn-cambiar-estado"
+                                    data-id="@Model.ReservaId" data-estado="Check-In">
+                                <i class="fas fa-sign-in-alt mr-2"></i>Check-In
+                            </button>
+                        }
+
+                        @if (Model.EstadoReserva != "Check-Out")
+                        {
+                            <button class="btn btn-primary btn-cambiar-estado"
+                                    data-id="@Model.ReservaId" data-estado="Check-Out">
+                                <i class="fas fa-sign-out-alt mr-2"></i>Check-Out
+                            </button>
+                        }
+
+                        @if (Model.EstadoReserva != "Cancelada")
+                        {
+                            <button class="btn btn-danger btn-cambiar-estado"
+                                    data-id="@Model.ReservaId" data-estado="Cancelada">
+                                <i class="fas fa-times mr-2"></i>Cancelar
+                            </button>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Información del Estado -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Información del Estado</h6>
+                </div>
+                <div class="card-body">
+                    <div class="text-center">
+                        <div class="mb-3">
+                            <i class="fas fa-bed fa-2x text-gray-300"></i>
+                        </div>
+                        <p class="small text-muted">
+                            Estado actual: <strong>@Model.EstadoReserva</strong>
+                        </p>
+                        <p class="small text-muted mb-0">
+                            Última actualización: @DateTime.Now.ToString("dd/MM/yyyy HH:mm")
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // Cambiar estado
+            $('.btn-cambiar-estado').click(function () {
+                var reservaId = $(this).data('id');
+                var nuevoEstado = $(this).data('estado');
+                var estadoTexto = $(this).text().trim();
+
+                if (confirm(`¿Está seguro de cambiar el estado a "${estadoTexto}"?`)) {
+                    $.post('@Url.Action("CambiarEstado", "Reservas")', {
+                        id: reservaId,
+                        estado: nuevoEstado
+                    }, function (response) {
+                        if (response.success) {
+                            location.reload();
+                        } else {
+                            alert('Error: ' + response.message);
+                        }
+                    });
+                }
+            });
+        });
+    </script>
+}
+
+@functions {
+    string ObtenerClaseEstado(string estado)
+    {
+        return estado switch
+        {
+            "Pendiente" => "warning",
+            "Confirmada" => "info",
+            "Check-In" => "success",
+            "Check-Out" => "primary",
+            "Cancelada" => "danger",
+            "Finalizada" => "secondary",
+            _ => "secondary"
+        };
+    }
+}

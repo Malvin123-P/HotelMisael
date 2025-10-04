@@ -1,0 +1,205 @@
+﻿@model HotelMisael.Entities.Habitacion
+
+@{
+    ViewData["Title"] = "Detalles de Habitación";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3">
+            <i class="fas fa-bed text-primary"></i> Detalles de Habitación
+        </h1>
+        <div>
+            <a href="@Url.Action("Index")" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i> Volver
+            </a>
+            <a href="@Url.Action("Edit", new { id = Model.HabitacionId })" class="btn btn-primary">
+                <i class="fas fa-edit"></i> Editar
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Información de la Habitación</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <dl class="row">
+                                <dt class="col-sm-4">Número:</dt>
+                                <dd class="col-sm-8">
+                                    <strong class="h5">@Model.NumeroHabitacion</strong>
+                                </dd>
+
+                                <dt class="col-sm-4">Tipo:</dt>
+                                <dd class="col-sm-8">@Model.TipoHabitacion</dd>
+
+                                <dt class="col-sm-4">Capacidad:</dt>
+                                <dd class="col-sm-8">
+                                    <span class="badge bg-info">@Model.Capacidad persona(s)</span>
+                                </dd>
+                            </dl>
+                        </div>
+                        <div class="col-md-6">
+                            <dl class="row">
+                                <dt class="col-sm-4">Precio/Noche:</dt>
+                                <dd class="col-sm-8">
+                                    <strong class="text-success h5">$@Model.PrecioPorNoche.ToString("N2")</strong>
+                                </dd>
+
+                                <dt class="col-sm-4">Estado:</dt>
+                                <dd class="col-sm-8">
+                                    @{
+                                        var estadoBadgeClass = Model.Estado switch
+                                        {
+                                            "Disponible" => "bg-success",
+                                            "Ocupada" => "bg-warning",
+                                            "Mantenimiento" => "bg-danger",
+                                            _ => "bg-secondary"
+                                        };
+                                    }
+                                    <span class="badge @estadoBadgeClass">@Model.Estado</span>
+                                </dd>
+                            </dl>
+                        </div>
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(Model.Descripcion))
+                    {
+                        <div class="row mt-3">
+                            <div class="col-12">
+                                <dt>Descripción:</dt>
+                                <dd class="border rounded p-3 bg-light">@Model.Descripcion</dd>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Acciones Rápidas</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-outline-warning btn-cambiar-estado-detalles"
+                                data-id="@Model.HabitacionId"
+                                data-numero="@Model.NumeroHabitacion">
+                            <i class="fas fa-sync-alt"></i> Cambiar Estado
+                        </button>
+                        @if (Model.Estado == "Disponible")
+                        {
+                            <a href="@Url.Action("Create", "Reservas", new { habitacionId = Model.HabitacionId })"
+                               class="btn btn-outline-success">
+                                <i class="fas fa-calendar-plus"></i> Crear Reserva
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Información de Estado -->
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Información del Estado</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.Estado == "Disponible")
+                    {
+                        <div class="alert alert-success">
+                            <i class="fas fa-check-circle"></i>
+                            <strong>Habitación Disponible</strong><br>
+                            <small>Puede ser reservada por nuevos clientes.</small>
+                        </div>
+                    }
+                    else if (Model.Estado == "Ocupada")
+                    {
+                        <div class="alert alert-warning">
+                            <i class="fas fa-user-friends"></i>
+                            <strong>Habitación Ocupada</strong><br>
+                            <small>Actualmente ocupada por un huésped.</small>
+                        </div>
+                    }
+                    else if (Model.Estado == "Mantenimiento")
+                    {
+                        <div class="alert alert-danger">
+                            <i class="fas fa-tools"></i>
+                            <strong>En Mantenimiento</strong><br>
+                            <small>No disponible para reservas temporalmente.</small>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para cambiar estado (en Details) -->
+<div class="modal fade" id="modalCambiarEstadoDetalles" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Cambiar Estado de Habitación</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Cambiar estado de la habitación: <strong id="numeroHabitacionEstadoDetalles"></strong></p>
+                <div class="mb-3">
+                    <label for="nuevoEstadoDetalles" class="form-label">Nuevo Estado</label>
+                    <select class="form-control" id="nuevoEstadoDetalles">
+                        <option value="Disponible">Disponible</option>
+                        <option value="Ocupada">Ocupada</option>
+                        <option value="Mantenimiento">Mantenimiento</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" id="btnConfirmarCambioEstadoDetalles">
+                    <i class="fas fa-save"></i> Cambiar Estado
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            var modalCambiarEstadoDetalles = new bootstrap.Modal(document.getElementById('modalCambiarEstadoDetalles'));
+            var habitacionId = @Model.HabitacionId;
+
+            // Cambiar estado desde detalles
+            $('.btn-cambiar-estado-detalles').on('click', function() {
+                var numero = $(this).data('numero');
+                $('#numeroHabitacionEstadoDetalles').text(numero);
+                $('#nuevoEstadoDetalles').val('@Model.Estado');
+                modalCambiarEstadoDetalles.show();
+            });
+
+            // Confirmar cambio de estado desde detalles
+            $('#btnConfirmarCambioEstadoDetalles').on('click', function() {
+                var nuevoEstado = $('#nuevoEstadoDetalles').val();
+                cambiarEstadoHabitacion(habitacionId, nuevoEstado);
+            });
+
+            function cambiarEstadoHabitacion(id, estado) {
+                $.post('/Habitaciones/CambiarEstado', { id: id, estado: estado }, function(response) {
+                    if (response.success) {
+                        modalCambiarEstadoDetalles.hide();
+                        location.reload();
+                    } else {
+                        alert('Error: ' + response.message);
+                    }
+                }).fail(function() {
+                    alert('Error al cambiar el estado');
+                });
+            }
+        });
+    </script>
+}

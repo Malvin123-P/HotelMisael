@@ -1,0 +1,288 @@
+﻿@model IEnumerable<HotelMisael.Entities.Pago>
+
+@{
+    ViewData["Title"] = "Gestión de Pagos";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0 text-gray-800">
+            <i class="fas fa-credit-card text-success mr-2"></i>@ViewData["Title"]
+        </h1>
+        <a asp-action="Create" class="btn btn-success">
+            <i class="fas fa-plus-circle mr-2"></i>Nuevo Pago
+        </a>
+    </div>
+
+    <!-- Tarjetas de Estadísticas -->
+    @if (ViewBag.Estadisticas != null)
+    {
+        <div class="row mb-4">
+            <div class="col-xl-2 col-md-4 mb-4">
+                <div class="card border-left-primary shadow h-100 py-2">
+                    <div class="card-body">
+                        <div class="row no-gutters align-items-center">
+                            <div class="col mr-2">
+                                <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                    Ingresos Hoy
+                                </div>
+                                <div class="h5 mb-0 font-weight-bold text-gray-800">@ViewBag.Estadisticas.TotalHoy.ToString("C")</div>
+                            </div>
+                            <div class="col-auto">
+                                <i class="fas fa-dollar-sign fa-2x text-gray-300"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-2 col-md-4 mb-4">
+                <div class="card border-left-success shadow h-100 py-2">
+                    <div class="card-body">
+                        <div class="row no-gutters align-items-center">
+                            <div class="col mr-2">
+                                <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                    Ingresos Mes
+                                </div>
+                                <div class="h5 mb-0 font-weight-bold text-gray-800">@ViewBag.Estadisticas.TotalMes.ToString("C")</div>
+                            </div>
+                            <div class="col-auto">
+                                <i class="fas fa-calendar-alt fa-2x text-gray-300"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-2 col-md-4 mb-4">
+                <div class="card border-left-info shadow h-100 py-2">
+                    <div class="card-body">
+                        <div class="row no-gutters align-items-center">
+                            <div class="col mr-2">
+                                <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                    Pagos Hoy
+                                </div>
+                                <div class="h5 mb-0 font-weight-bold text-gray-800">@ViewBag.Estadisticas.TotalPagosHoy</div>
+                            </div>
+                            <div class="col-auto">
+                                <i class="fas fa-receipt fa-2x text-gray-300"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-2 col-md-4 mb-4">
+                <div class="card border-left-warning shadow h-100 py-2">
+                    <div class="card-body">
+                        <div class="row no-gutters align-items-center">
+                            <div class="col mr-2">
+                                <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                    Pendientes
+                                </div>
+                                <div class="h5 mb-0 font-weight-bold text-gray-800">@ViewBag.Estadisticas.TotalPendientes</div>
+                            </div>
+                            <div class="col-auto">
+                                <i class="fas fa-clock fa-2x text-gray-300"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-2 col-md-4 mb-4">
+                <div class="card border-left-secondary shadow h-100 py-2">
+                    <div class="card-body">
+                        <div class="row no-gutters align-items-center">
+                            <div class="col mr-2">
+                                <div class="text-xs font-weight-bold text-secondary text-uppercase mb-1">
+                                    Promedio Pago
+                                </div>
+                                <div class="h5 mb-0 font-weight-bold text-gray-800">@ViewBag.Estadisticas.PromedioPago.ToString("C")</div>
+                            </div>
+                            <div class="col-auto">
+                                <i class="fas fa-chart-line fa-2x text-gray-300"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-2 col-md-4 mb-4">
+                <div class="card border-left-dark shadow h-100 py-2">
+                    <div class="card-body">
+                        <div class="row no-gutters align-items-center">
+                            <div class="col mr-2">
+                                <div class="text-xs font-weight-bold text-dark text-uppercase mb-1">
+                                    Tasa Éxito
+                                </div>
+                                <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                    @{
+                                        var totalPagos = Model.Count();
+                                        var pagados = Model.Count(p => p.EstadoPago == "Pagado");
+                                        var tasaExito = totalPagos > 0 ? (decimal)pagados / totalPagos * 100 : 0;
+                                    }
+                                    @tasaExito.ToString("0")%
+                                </div>
+                            </div>
+                            <div class="col-auto">
+                                <i class="fas fa-percentage fa-2x text-gray-300"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Filtros -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">Filtros de Búsqueda</h6>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label for="fechaInicio">Fecha Inicio</label>
+                        <input type="date" class="form-control" id="fechaInicio" name="fechaInicio">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label for="fechaFin">Fecha Fin</label>
+                        <input type="date" class="form-control" id="fechaFin" name="fechaFin">
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label for="estado">Estado</label>
+                        <select class="form-control" id="estado" name="estado">
+                            <option value="">Todos los estados</option>
+                            @foreach (var estado in ViewBag.EstadosPago)
+                            {
+                                <option value="@estado">@estado</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label for="metodoPago">Método</label>
+                        <select class="form-control" id="metodoPago" name="metodoPago">
+                            <option value="">Todos los métodos</option>
+                            @foreach (var metodo in ViewBag.MetodosPago)
+                            {
+                                <option value="@metodo">@metodo</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="button" id="btnBuscar" class="btn btn-primary mr-2">
+                        <i class="fas fa-search mr-2"></i>Buscar
+                    </button>
+                    <button type="button" id="btnLimpiar" class="btn btn-secondary">
+                        <i class="fas fa-undo mr-2"></i>Limpiar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabla de Pagos -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-3 d-flex justify-content-between align-items-center">
+            <h6 class="m-0 font-weight-bold text-primary">Lista de Pagos</h6>
+            <div class="dropdown no-arrow">
+                <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink"
+                   data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                    <i class="fas fa-ellipsis-v fa-sm fa-fw text-gray-400"></i>
+                </a>
+                <div class="dropdown-menu dropdown-menu-right shadow animated--fade-in"
+                     aria-labelledby="dropdownMenuLink">
+                    <div class="dropdown-header">Acciones:</div>
+                    <a class="dropdown-item" href="#" id="btnExportar">
+                        <i class="fas fa-file-export mr-2"></i>Exportar a Excel
+                    </a>
+                    <a class="dropdown-item" href="#" id="btnReporte">
+                        <i class="fas fa-chart-bar mr-2"></i>Generar Reporte
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive" id="tablaPagosContainer">
+                <partial name="_PagosTable" model="Model" />
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // Buscar pagos
+            $('#btnBuscar').click(function () {
+                buscarPagos();
+            });
+
+            // Limpiar filtros
+            $('#btnLimpiar').click(function () {
+                $('#fechaInicio').val('');
+                $('#fechaFin').val('');
+                $('#estado').val('');
+                $('#metodoPago').val('');
+                buscarPagos();
+            });
+
+            // Enter en filtros
+            $('#fechaInicio, #fechaFin, #estado, #metodoPago').keypress(function (e) {
+                if (e.which == 13) {
+                    buscarPagos();
+                }
+            });
+
+            function buscarPagos() {
+                var fechaInicio = $('#fechaInicio').val();
+                var fechaFin = $('#fechaFin').val();
+                var estado = $('#estado').val();
+                var metodoPago = $('#metodoPago').val();
+
+                $.get('@Url.Action("BuscarPagos", "Pagos")', {
+                    fechaInicio: fechaInicio,
+                    fechaFin: fechaFin,
+                    estado: estado,
+                    metodoPago: metodoPago
+                }, function (data) {
+                    $('#tablaPagosContainer').html(data);
+                });
+            }
+
+            // Procesar reembolso
+            $(document).on('click', '.btn-reembolso', function () {
+                var pagoId = $(this).data('id');
+
+                if (confirm('¿Está seguro de procesar el reembolso de este pago?')) {
+                    $.post('@Url.Action("ProcesarReembolso", "Pagos")', {
+                        id: pagoId
+                    }, function (response) {
+                        if (response.success) {
+                            location.reload();
+                        } else {
+                            alert('Error: ' + response.message);
+                        }
+                    });
+                }
+            });
+
+            // Actualizar estadísticas cada 30 segundos
+            setInterval(function() {
+                $.get('@Url.Action("ObtenerEstadisticas", "Pagos")', function(data) {
+                    // Aquí podrías actualizar las tarjetas de estadísticas si es necesario
+                    console.log('Estadísticas actualizadas:', data);
+                });
+            }, 30000);
+        });
+    </script>
+}
